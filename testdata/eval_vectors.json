@@ -1,0 +1,480 @@
+[
+  {
+    "name": "initial_ok_captures_schema_without_drift",
+    "now": "2026-12-19T12:00:00Z",
+    "rule": {
+      "max_age_sec": 3600,
+      "min_rows": 10,
+      "baseline_window_days": 14,
+      "baseline_min_samples": 3,
+      "drop_pct_threshold": 50,
+      "spike_pct_threshold": 200,
+      "consecutive_failures": 2,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "ok",
+      "consecutive_failures": 0,
+      "last_alert_at": null,
+      "last_schema": null
+    },
+    "history": [],
+    "result": {
+      "monitor_id": "m1",
+      "source_type": "postgres",
+      "checked_at": "2026-12-19T12:00:00Z",
+      "duration_ms": 20,
+      "reachable": true,
+      "row_count": 100,
+      "row_count_exact": false,
+      "freshness_at": "2026-12-19T11:30:00Z",
+      "schema": [
+        { "path": "id", "type": "integer", "nullable": false },
+        { "path": "updated_at", "type": "timestamp with time zone", "nullable": false }
+      ],
+      "error": null
+    },
+    "expect": {
+      "status": "ok",
+      "consecutive_failures": 0,
+      "transition": "none",
+      "should_notify": false,
+      "notify_reason": "none",
+      "alert_codes": [],
+      "info_codes": [],
+      "last_schema_paths": ["id", "updated_at"]
+    }
+  },
+  {
+    "name": "stale_first_failure_no_notify_n2",
+    "now": "2026-12-19T12:00:00Z",
+    "rule": {
+      "max_age_sec": 3600,
+      "consecutive_failures": 2,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "ok",
+      "consecutive_failures": 0,
+      "last_alert_at": null,
+      "last_schema": [
+        { "path": "id", "type": "integer", "nullable": false }
+      ]
+    },
+    "history": [],
+    "result": {
+      "monitor_id": "m1",
+      "source_type": "postgres",
+      "checked_at": "2026-12-19T12:00:00Z",
+      "duration_ms": 15,
+      "reachable": true,
+      "row_count": 100,
+      "row_count_exact": false,
+      "freshness_at": "2026-12-19T10:00:00Z",
+      "schema": [
+        { "path": "id", "type": "integer", "nullable": false }
+      ],
+      "error": null
+    },
+    "expect": {
+      "status": "ok",
+      "consecutive_failures": 1,
+      "transition": "none",
+      "should_notify": false,
+      "notify_reason": "none",
+      "alert_codes": ["stale"],
+      "info_codes": [],
+      "last_schema_paths": ["id"]
+    }
+  },
+  {
+    "name": "stale_second_failure_opens_alert",
+    "now": "2026-12-19T12:15:00Z",
+    "rule": {
+      "max_age_sec": 3600,
+      "consecutive_failures": 2,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "ok",
+      "consecutive_failures": 1,
+      "last_alert_at": null,
+      "last_schema": [
+        { "path": "id", "type": "integer", "nullable": false }
+      ]
+    },
+    "history": [],
+    "result": {
+      "monitor_id": "m1",
+      "source_type": "postgres",
+      "checked_at": "2026-12-19T12:15:00Z",
+      "duration_ms": 15,
+      "reachable": true,
+      "row_count": 100,
+      "row_count_exact": false,
+      "freshness_at": "2026-12-19T10:00:00Z",
+      "schema": [
+        { "path": "id", "type": "integer", "nullable": false }
+      ],
+      "error": null
+    },
+    "expect": {
+      "status": "alert",
+      "consecutive_failures": 2,
+      "transition": "ok_to_alert",
+      "should_notify": true,
+      "notify_reason": "opened",
+      "alert_codes": ["stale"],
+      "info_codes": [],
+      "last_schema_paths": ["id"]
+    }
+  },
+  {
+    "name": "alert_suppressed_within_cooldown",
+    "now": "2026-12-19T12:45:00Z",
+    "rule": {
+      "max_age_sec": 3600,
+      "consecutive_failures": 2,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "alert",
+      "consecutive_failures": 2,
+      "last_alert_at": "2026-12-19T12:15:00Z",
+      "last_schema": [
+        { "path": "id", "type": "integer", "nullable": false }
+      ]
+    },
+    "history": [],
+    "result": {
+      "monitor_id": "m1",
+      "source_type": "postgres",
+      "checked_at": "2026-12-19T12:45:00Z",
+      "duration_ms": 15,
+      "reachable": true,
+      "row_count": 100,
+      "row_count_exact": false,
+      "freshness_at": "2026-12-19T10:00:00Z",
+      "schema": [
+        { "path": "id", "type": "integer", "nullable": false }
+      ],
+      "error": null
+    },
+    "expect": {
+      "status": "alert",
+      "consecutive_failures": 3,
+      "transition": "none",
+      "should_notify": false,
+      "notify_reason": "none",
+      "alert_codes": ["stale"],
+      "info_codes": [],
+      "last_schema_paths": ["id"]
+    }
+  },
+  {
+    "name": "alert_repeats_after_cooldown",
+    "now": "2026-12-19T13:15:00Z",
+    "rule": {
+      "max_age_sec": 3600,
+      "consecutive_failures": 2,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "alert",
+      "consecutive_failures": 3,
+      "last_alert_at": "2026-12-19T12:15:00Z",
+      "last_schema": [
+        { "path": "id", "type": "integer", "nullable": false }
+      ]
+    },
+    "history": [],
+    "result": {
+      "monitor_id": "m1",
+      "source_type": "postgres",
+      "checked_at": "2026-12-19T13:15:00Z",
+      "duration_ms": 15,
+      "reachable": true,
+      "row_count": 100,
+      "row_count_exact": false,
+      "freshness_at": "2026-12-19T10:00:00Z",
+      "schema": [
+        { "path": "id", "type": "integer", "nullable": false }
+      ],
+      "error": null
+    },
+    "expect": {
+      "status": "alert",
+      "consecutive_failures": 4,
+      "transition": "alert_repeat",
+      "should_notify": true,
+      "notify_reason": "cooldown_elapsed",
+      "alert_codes": ["stale"],
+      "info_codes": [],
+      "last_schema_paths": ["id"]
+    }
+  },
+  {
+    "name": "alert_recovers_to_ok",
+    "now": "2026-12-19T13:30:00Z",
+    "rule": {
+      "max_age_sec": 3600,
+      "consecutive_failures": 2,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "alert",
+      "consecutive_failures": 4,
+      "last_alert_at": "2026-12-19T13:15:00Z",
+      "last_schema": [
+        { "path": "id", "type": "integer", "nullable": false }
+      ]
+    },
+    "history": [],
+    "result": {
+      "monitor_id": "m1",
+      "source_type": "postgres",
+      "checked_at": "2026-12-19T13:30:00Z",
+      "duration_ms": 15,
+      "reachable": true,
+      "row_count": 100,
+      "row_count_exact": false,
+      "freshness_at": "2026-12-19T13:20:00Z",
+      "schema": [
+        { "path": "id", "type": "integer", "nullable": false }
+      ],
+      "error": null
+    },
+    "expect": {
+      "status": "ok",
+      "consecutive_failures": 0,
+      "transition": "alert_to_ok",
+      "should_notify": true,
+      "notify_reason": "recovered",
+      "alert_codes": [],
+      "info_codes": [],
+      "last_schema_paths": ["id"]
+    }
+  },
+  {
+    "name": "volume_drop_against_even_median_ignoring_old_window",
+    "now": "2026-12-19T12:00:00Z",
+    "rule": {
+      "baseline_window_days": 7,
+      "baseline_min_samples": 4,
+      "drop_pct_threshold": 50,
+      "spike_pct_threshold": 200,
+      "consecutive_failures": 1,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "ok",
+      "consecutive_failures": 0,
+      "last_alert_at": null,
+      "last_schema": null
+    },
+    "history": [
+      { "checked_at": "2026-12-01T12:00:00Z", "row_count": 99999 },
+      { "checked_at": "2026-12-15T12:00:00Z", "row_count": 80 },
+      { "checked_at": "2026-12-16T12:00:00Z", "row_count": 100 },
+      { "checked_at": "2026-12-17T12:00:00Z", "row_count": 120 },
+      { "checked_at": "2026-12-18T12:00:00Z", "row_count": 140 }
+    ],
+    "result": {
+      "monitor_id": "m1",
+      "source_type": "postgres",
+      "checked_at": "2026-12-19T12:00:00Z",
+      "duration_ms": 10,
+      "reachable": true,
+      "row_count": 55,
+      "row_count_exact": true,
+      "freshness_at": null,
+      "schema": [],
+      "error": null
+    },
+    "expect": {
+      "status": "alert",
+      "consecutive_failures": 1,
+      "transition": "ok_to_alert",
+      "should_notify": true,
+      "notify_reason": "opened",
+      "alert_codes": ["volume_drop"],
+      "info_codes": [],
+      "last_schema_paths": []
+    }
+  },
+  {
+    "name": "volume_spike_and_below_min_rows",
+    "now": "2026-12-19T12:00:00Z",
+    "rule": {
+      "min_rows": 500,
+      "baseline_window_days": 14,
+      "baseline_min_samples": 3,
+      "drop_pct_threshold": 50,
+      "spike_pct_threshold": 200,
+      "consecutive_failures": 1,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "ok",
+      "consecutive_failures": 0,
+      "last_alert_at": null,
+      "last_schema": null
+    },
+    "history": [
+      { "checked_at": "2026-12-16T12:00:00Z", "row_count": 100 },
+      { "checked_at": "2026-12-17T12:00:00Z", "row_count": 100 },
+      { "checked_at": "2026-12-18T12:00:00Z", "row_count": 100 }
+    ],
+    "result": {
+      "monitor_id": "m1",
+      "source_type": "postgres",
+      "checked_at": "2026-12-19T12:00:00Z",
+      "duration_ms": 10,
+      "reachable": true,
+      "row_count": 300,
+      "row_count_exact": false,
+      "freshness_at": null,
+      "schema": [],
+      "error": null
+    },
+    "expect": {
+      "status": "alert",
+      "consecutive_failures": 1,
+      "transition": "ok_to_alert",
+      "should_notify": true,
+      "notify_reason": "opened",
+      "alert_codes": ["below_min_rows", "volume_spike"],
+      "info_codes": [],
+      "last_schema_paths": []
+    }
+  },
+  {
+    "name": "schema_drift_keeps_baseline_on_alert_for_n2",
+    "now": "2026-12-19T12:00:00Z",
+    "rule": {
+      "consecutive_failures": 2,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "ok",
+      "consecutive_failures": 0,
+      "last_alert_at": null,
+      "last_schema": [
+        { "path": "amount", "type": "number", "nullable": false },
+        { "path": "id", "type": "number", "nullable": false },
+        { "path": "status", "type": "string", "nullable": false }
+      ]
+    },
+    "history": [],
+    "result": {
+      "monitor_id": "m2",
+      "source_type": "httpjson",
+      "checked_at": "2026-12-19T12:00:00Z",
+      "duration_ms": 40,
+      "reachable": true,
+      "http_status": 200,
+      "row_count": 1,
+      "row_count_exact": true,
+      "freshness_at": null,
+      "schema": [
+        { "path": "amount", "type": "string", "nullable": false },
+        { "path": "extra", "type": "boolean", "nullable": false },
+        { "path": "id", "type": "number", "nullable": true }
+      ],
+      "error": null
+    },
+    "expect": {
+      "status": "ok",
+      "consecutive_failures": 1,
+      "transition": "none",
+      "should_notify": false,
+      "notify_reason": "none",
+      "alert_codes": ["field_removed", "nullability_changed", "type_changed"],
+      "info_codes": ["field_added"],
+      "last_schema_paths": ["amount", "id", "status"]
+    }
+  },
+  {
+    "name": "schema_field_added_only_is_info_and_updates_baseline",
+    "now": "2026-12-19T12:00:00Z",
+    "rule": {
+      "consecutive_failures": 1,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "ok",
+      "consecutive_failures": 0,
+      "last_alert_at": null,
+      "last_schema": [
+        { "path": "id", "type": "number", "nullable": false }
+      ]
+    },
+    "history": [],
+    "result": {
+      "monitor_id": "m2",
+      "source_type": "httpjson",
+      "checked_at": "2026-12-19T12:00:00Z",
+      "duration_ms": 40,
+      "reachable": true,
+      "http_status": 200,
+      "row_count": 1,
+      "row_count_exact": true,
+      "freshness_at": null,
+      "schema": [
+        { "path": "id", "type": "number", "nullable": false },
+        { "path": "note", "type": "string", "nullable": true }
+      ],
+      "error": null
+    },
+    "expect": {
+      "status": "ok",
+      "consecutive_failures": 0,
+      "transition": "none",
+      "should_notify": false,
+      "notify_reason": "none",
+      "alert_codes": [],
+      "info_codes": ["field_added"],
+      "last_schema_paths": ["id", "note"]
+    }
+  },
+  {
+    "name": "http_500_emits_http_error",
+    "now": "2026-12-19T12:00:00Z",
+    "rule": {
+      "consecutive_failures": 1,
+      "cooldown_sec": 3600
+    },
+    "state": {
+      "status": "ok",
+      "consecutive_failures": 0,
+      "last_alert_at": null,
+      "last_schema": [
+        { "path": "id", "type": "number", "nullable": false }
+      ]
+    },
+    "history": [],
+    "result": {
+      "monitor_id": "m2",
+      "source_type": "httpjson",
+      "checked_at": "2026-12-19T12:00:00Z",
+      "duration_ms": 50,
+      "reachable": false,
+      "http_status": 503,
+      "row_count": null,
+      "row_count_exact": false,
+      "freshness_at": null,
+      "schema": [],
+      "error": "upstream status 503"
+    },
+    "expect": {
+      "status": "alert",
+      "consecutive_failures": 1,
+      "transition": "ok_to_alert",
+      "should_notify": true,
+      "notify_reason": "opened",
+      "alert_codes": ["http_error"],
+      "info_codes": [],
+      "last_schema_paths": ["id"]
+    }
+  }
+]

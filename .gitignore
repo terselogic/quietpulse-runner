@@ -1,0 +1,34 @@
+# OS / Editor
+.DS_Store
+**/.DS_Store
+
+# Environment & Secrets
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# Go build outputs & test artifacts
+/bin/
+/dist/
+/quietpulse
+/runner
+*.exe
+*.test
+*.out
+coverage.*
+
+# Node / Wrangler / Workers
+worker/node_modules/
+worker/.wrangler/
+worker/dist/
+worker/.dev.vars*
+
+# Logs & Scratch
+*.log
+*.tmp.*
+/scratch/
+/.pgtest/
+
+# Local agent config
+.agents/

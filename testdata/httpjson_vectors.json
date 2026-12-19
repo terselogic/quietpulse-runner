@@ -1,0 +1,69 @@
+[
+  {
+    "name": "root_object_nested_array_and_rfc3339",
+    "count_path": "data.items",
+    "freshness_path": "meta.updated_at",
+    "payload": {
+      "meta": {
+        "updated_at": "2026-12-19T01:23:45Z",
+        "ok": true
+      },
+      "data": {
+        "items": [
+          { "id": 1, "name": "a", "tag": "x" },
+          { "id": 2, "name": "b", "score": 1.5, "tag": null }
+        ]
+      }
+    },
+    "expect": {
+      "row_count": 2,
+      "freshness_at": "2026-12-19T01:23:45Z",
+      "schema": [
+        { "path": "data", "type": "object", "nullable": false },
+        { "path": "data.items", "type": "array", "nullable": false },
+        { "path": "data.items[].id", "type": "number", "nullable": false },
+        { "path": "data.items[].name", "type": "string", "nullable": false },
+        { "path": "data.items[].score", "type": "number", "nullable": true },
+        { "path": "data.items[].tag", "type": "string", "nullable": true },
+        { "path": "meta", "type": "object", "nullable": false },
+        { "path": "meta.ok", "type": "boolean", "nullable": false },
+        { "path": "meta.updated_at", "type": "string", "nullable": false }
+      ]
+    }
+  },
+  {
+    "name": "root_array_with_unix_seconds_and_mixed_types",
+    "count_path": "",
+    "freshness_path": "0.ts",
+    "payload": [
+      { "id": 1, "ts": 1797643425, "val": 10 },
+      { "id": "two", "ts": 1797643400, "val": 20 }
+    ],
+    "expect": {
+      "row_count": 2,
+      "freshness_at": "2026-12-19T01:23:45Z",
+      "schema": [
+        { "path": "[]", "type": "object", "nullable": false },
+        { "path": "[].id", "type": "number|string", "nullable": false },
+        { "path": "[].ts", "type": "number", "nullable": false },
+        { "path": "[].val", "type": "number", "nullable": false }
+      ]
+    }
+  },
+  {
+    "name": "root_array_unix_millis",
+    "count_path": "",
+    "freshness_path": "0.ts",
+    "payload": [
+      { "ts": 1797643425000 }
+    ],
+    "expect": {
+      "row_count": 1,
+      "freshness_at": "2026-12-19T01:23:45Z",
+      "schema": [
+        { "path": "[]", "type": "object", "nullable": false },
+        { "path": "[].ts", "type": "number", "nullable": false }
+      ]
+    }
+  }
+]

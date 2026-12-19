@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+.DS_Store
+worker
+testdata
+docs
+*.md
+*.test
+*.out
