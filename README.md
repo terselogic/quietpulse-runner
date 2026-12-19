@@ -12,7 +12,7 @@ Notifications: Slack Incoming Webhook, Discord Webhook, HMAC-SHA256 signed Gener
 ## Hosted Version
 
 Don't want to operate your own cron, state file, or container? A managed version is available at:
-- https://quietpulse-worker.c870gwvf.workers.dev
+- https://quietpulse.terselogic.com
 
 ## Quick Start (Self-Hosted CLI)
 
